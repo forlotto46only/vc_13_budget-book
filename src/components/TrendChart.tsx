@@ -9,7 +9,7 @@ interface Props {
   onSelect: (month: string) => void
 }
 
-const COLORS = { income: '#059669', expense: '#dc2626' } as const
+const COLORS = { income: 'var(--chart-income)', expense: 'var(--chart-expense)' } as const
 const HEIGHT = 220
 const M = { top: 12, right: 8, bottom: 28, left: 44 }
 
@@ -102,7 +102,7 @@ export default function TrendChart({ rows, selected, onSelect }: Props) {
                 if (v <= 0) return null
                 const h = Math.max(1, plotH * (v / top))
                 const x = cx - barW - 1 + j * (barW + 2)
-                return <path key={k} d={barPath(x, M.top + plotH - h, barW, h)} fill={COLORS[k]} />
+                return <path key={k} d={barPath(x, M.top + plotH - h, barW, h)} fill={COLORS[k]} className="bar" />
               })}
               <text x={cx} y={HEIGHT - 8} textAnchor="middle" className="xlabel">
                 {shortMonth(r.month)}
