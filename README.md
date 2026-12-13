@@ -9,11 +9,19 @@
 
 ```bash
 npm install
-npm run dev      # 개발 서버 (http://localhost:5173)
+npm run dev      # 개발 서버 (http://localhost:5173/vc_13_budget-book/)
 npm test         # 테스트
 npm run build    # 배포용 빌드 (dist/)
 npm run lint     # 린트
 ```
+
+## 배포 (GitHub Pages)
+
+main 브랜치에 병합되면 GitHub Actions(`.github/workflows/deploy.yml`)가 테스트·린트·빌드 후 자동으로 배포합니다.
+
+- 주소: https://forlotto46only.github.io/vc_13_budget-book/
+- 처음 한 번 저장소 **Settings → Pages → Build and deployment → Source**를 **GitHub Actions**로 설정해야 합니다.
+- 데이터는 방문한 브라우저의 localStorage에만 저장되며 서버로 전송되지 않습니다.
 
 ## 폴더 구조
 
