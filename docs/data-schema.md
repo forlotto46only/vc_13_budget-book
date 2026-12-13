@@ -11,7 +11,7 @@
 | localStorage 키 | 내용 |
 | --- | --- |
 | `budget-book:data` | 전체 데이터 문서(아래 `BudgetBookData`) |
-| `budget-book:backup:before-import` | 복원(가져오기) 직전 자동 백업본 1개 |
+| `budget-book:backup:before-import` | 복원(가져오기)·전체 삭제 직전 자동 백업본 1개 (새로 만들 때마다 덮어씀) |
 
 > 단일 키에 전체 문서를 저장한다. 쓰기는 "전체 문서 직렬화 → 한 번에 저장"이므로 일부만 저장되는 일이 없다.
 

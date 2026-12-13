@@ -3,6 +3,7 @@ import BudgetMeter from './components/BudgetMeter'
 import BudgetToasts from './components/BudgetToasts'
 import BudgetView from './components/BudgetView'
 import CategoryManager from './components/CategoryManager'
+import DataView from './components/DataView'
 import MonthNav from './components/MonthNav'
 import StatsView from './components/StatsView'
 import SummaryCard from './components/SummaryCard'
@@ -23,10 +24,10 @@ import {
 import type { Transaction } from './storage/types'
 
 type FormState = { mode: 'new' } | { mode: 'edit'; tx: Transaction } | null
-type View = 'transactions' | 'stats' | 'budgets' | 'categories'
+type View = 'transactions' | 'stats' | 'budgets' | 'categories' | 'data'
 
 export default function App() {
-  const { data, commit } = useBudgetBook()
+  const { data, commit, restore, reset } = useBudgetBook()
   const [thisMonth] = useState(() => monthOf(new Date()))
   const [month, setMonth] = useState(thisMonth)
   const [form, setForm] = useState<FormState>(null)
@@ -98,6 +99,7 @@ export default function App() {
             ['stats', '통계'],
             ['budgets', '예산'],
             ['categories', '카테고리'],
+            ['data', '백업'],
           ] as const
         ).map(([value, label]) => (
           <button
@@ -124,6 +126,8 @@ export default function App() {
       )}
 
       {view === 'categories' && <CategoryManager data={data} commit={commit} onStatus={setStatus} />}
+
+      {view === 'data' && <DataView data={data} restore={restore} reset={reset} onStatus={setStatus} />}
 
       {view === 'stats' && (
         <>

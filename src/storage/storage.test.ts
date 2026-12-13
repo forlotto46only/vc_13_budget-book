@@ -1,7 +1,18 @@
 import { describe, expect, it } from 'vitest'
 import sample from '../../samples/sample-data.json'
 import { createEmptyData } from './defaults'
-import { BACKUP_KEY, DATA_KEY, backupFileName, exportJSON, importJSON, loadData, saveData } from './storage'
+import {
+  BACKUP_KEY,
+  DATA_KEY,
+  backupFileName,
+  exportJSON,
+  importJSON,
+  loadAutoBackup,
+  loadData,
+  previewImport,
+  resetData,
+  saveData,
+} from './storage'
 import { SCHEMA_VERSION } from './types'
 import { validateData } from './validate'
 
@@ -45,6 +56,38 @@ describe('storage', () => {
     expect(result.ok).toBe(false)
     expect(localStorage.getItem(DATA_KEY)).toBe(before)
     expect(localStorage.getItem(BACKUP_KEY)).toBeNull()
+  })
+
+  it('백업 → 전체 삭제(resetData) → 복원 후 데이터가 완전히 같다', () => {
+    saveData(clone(sample) as ReturnType<typeof loadData>)
+    const before = loadData()
+    const backup = exportJSON(before)
+    resetData()
+    expect(loadData().transactions).toEqual([])
+    expect(importJSON(backup).ok).toBe(true)
+    expect(loadData()).toEqual(before)
+  })
+
+  it('previewImport는 검증만 하고 저장하지 않는다', () => {
+    saveData(createEmptyData())
+    const before = localStorage.getItem(DATA_KEY)
+    expect(previewImport(JSON.stringify(sample)).ok).toBe(true)
+    expect(localStorage.getItem(DATA_KEY)).toBe(before)
+    expect(localStorage.getItem(BACKUP_KEY)).toBeNull()
+  })
+
+  it('전체 삭제 전에 기존 데이터를 자동 백업본으로 남기고 기본 카테고리로 돌아간다', () => {
+    saveData(clone(sample) as ReturnType<typeof loadData>)
+    const fresh = resetData('2026-12-13T00:00:00.000Z')
+    expect(fresh.transactions).toEqual([])
+    expect(fresh.categories.some((c) => c.name === '식비')).toBe(true)
+    expect(loadAutoBackup()?.transactions).toEqual(sample.transactions)
+  })
+
+  it('자동 백업본이 없거나 깨져 있으면 null', () => {
+    expect(loadAutoBackup()).toBeNull()
+    localStorage.setItem(BACKUP_KEY, '{broken')
+    expect(loadAutoBackup()).toBeNull()
   })
 
   it('백업 파일 이름 형식', () => {

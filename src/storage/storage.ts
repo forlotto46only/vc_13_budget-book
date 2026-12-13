@@ -50,15 +50,51 @@ export function backupFileName(now = new Date()): string {
   return `budget-book-backup-${d}-${t}.json`
 }
 
+/** 지금 저장된 데이터를 자동 백업 키에 남긴다(복원·전체 삭제 직전). */
+function backupCurrent(): void {
+  const previous = localStorage.getItem(DATA_KEY)
+  if (previous === null) return
+  try {
+    localStorage.setItem(BACKUP_KEY, previous)
+  } catch (e) {
+    if (e instanceof DOMException && e.name === 'QuotaExceededError') throw new StorageFullError()
+    throw e
+  }
+}
+
+/** 백업 파일 내용을 검증만 한다(저장하지 않음). 미리보기에 쓴다. */
+export function previewImport(text: string): ValidationResult {
+  return validateData(text)
+}
+
+/** 검증을 통과한 데이터로 교체한다. 교체 직전 기존 데이터를 BACKUP_KEY에 남긴다. */
+export function applyImport(data: BudgetBookData): void {
+  backupCurrent()
+  saveData(data)
+}
+
 /**
  * 백업 파일을 검증하고 반영한다.
  * 실패하면 기존 데이터를 건드리지 않는다. 성공하면 기존 데이터를 BACKUP_KEY에 남긴 뒤 덮어쓴다.
  */
 export function importJSON(text: string): ValidationResult {
-  const result = validateData(text)
-  if (!result.ok) return result
-  const previous = localStorage.getItem(DATA_KEY)
-  if (previous !== null) localStorage.setItem(BACKUP_KEY, previous)
-  saveData(result.data)
+  const result = previewImport(text)
+  if (result.ok) applyImport(result.data)
   return result
+}
+
+/** 전체 데이터를 지우고 처음 상태(기본 카테고리)로 돌아간다. 지우기 직전 데이터는 BACKUP_KEY에 남긴다. */
+export function resetData(now = new Date().toISOString()): BudgetBookData {
+  backupCurrent()
+  const fresh = createEmptyData(now)
+  saveData(fresh)
+  return fresh
+}
+
+/** 자동 백업본(복원·전체 삭제 직전 데이터). 없거나 읽을 수 없으면 null. */
+export function loadAutoBackup(): BudgetBookData | null {
+  const raw = localStorage.getItem(BACKUP_KEY)
+  if (raw === null) return null
+  const result = validateData(raw)
+  return result.ok ? result.data : null
 }
