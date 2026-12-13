@@ -224,3 +224,71 @@ describe('카테고리 관리', () => {
     ).toEqual(['급여', '용돈', '부수입', '이자·배당', '기타'])
   })
 })
+
+describe('통계 화면', () => {
+  const seed = (rows: Array<[string, number, string, string]>) => {
+    const data = loadData()
+    data.transactions = rows.map(([type, amount, date, categoryId], i) => ({
+      id: `txn_${i}`,
+      type: type as 'income' | 'expense',
+      amount,
+      date,
+      categoryId,
+      memo: '',
+      createdAt: '2026-12-01T00:00:00.000Z',
+      updatedAt: '2026-12-01T00:00:00.000Z',
+    }))
+    localStorage.setItem(DATA_KEY, JSON.stringify(data))
+  }
+  const openStats = () => fireEvent.click(screen.getByRole('button', { name: '통계' }))
+
+  it('월 요약, 카테고리별 지출 비율, 6개월 추이를 보여 준다', () => {
+    seed([
+      ['income', 3_000_000, '2026-12-10', 'cat_salary'],
+      ['expense', 600_000, '2026-12-25', 'cat_housing'],
+      ['expense', 300_000, '2026-12-01', 'cat_food'],
+      ['expense', 100_000, '2026-12-02', 'cat_food'],
+      ['expense', 50_000, '2026-11-15', 'cat_food'],
+    ])
+    render(<App />)
+    openStats()
+
+    const summary = screen.getByRole('region', { name: '2026년 12월 요약' })
+    expect(within(summary).getByText('₩3,000,000')).toBeInTheDocument()
+    expect(within(summary).getByText('₩1,000,000')).toBeInTheDocument()
+    expect(within(summary).getByText('₩2,000,000')).toBeInTheDocument()
+
+    const breakdown = screen.getByRole('region', { name: '카테고리별 지출' })
+    const items = within(breakdown).getAllByRole('listitem')
+    expect(items.map((li) => li.textContent)).toEqual([
+      '주거·통신1건₩600,00060.0%',
+      '식비2건₩400,00040.0%',
+    ])
+
+    fireEvent.click(within(breakdown).getByRole('button', { name: '수입' }))
+    expect(screen.getByRole('region', { name: '카테고리별 수입' })).toHaveTextContent('급여1건₩3,000,000100.0%')
+
+    const trend = screen.getByRole('region', { name: '최근 6개월 추이' })
+    expect(within(trend).getAllByRole('button', { name: /^2026년 (7|8|9|10|11|12)월:/ })).toHaveLength(6)
+    expect(within(trend).getByRole('button', { name: /2026년 12월: 수입 ₩3,000,000, 지출 ₩1,000,000 \(선택됨\)/ })).toBeInTheDocument()
+    const rows = within(within(trend).getByRole('table')).getAllByRole('row')
+    expect(rows.at(-2)?.textContent).toBe('2026년 11월₩0₩50,000-₩50,000')
+  })
+
+  it('추이 차트의 달을 누르면 그 달 통계로 이동한다', () => {
+    seed([['expense', 50_000, '2026-11-15', 'cat_food']])
+    render(<App />)
+    openStats()
+    expect(screen.getByText(/2026년 12월에는 기록한 거래가 없어요/)).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: /^2026년 11월:/ }))
+    expect(screen.getByRole('region', { name: '2026년 11월 요약' })).toHaveTextContent('₩50,000')
+    expect(screen.getByRole('region', { name: '카테고리별 지출' })).toHaveTextContent('식비1건₩50,000100.0%')
+  })
+
+  it('거래가 전혀 없으면 빈 상태 안내를 보여 준다', () => {
+    render(<App />)
+    openStats()
+    expect(screen.getByText(/2026년 12월에는 기록한 거래가 없어요/)).toBeInTheDocument()
+    expect(screen.getByText('최근 6개월 동안 기록한 거래가 없어요.')).toBeInTheDocument()
+  })
+})

@@ -1,10 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
 import CategoryManager from './components/CategoryManager'
+import MonthNav from './components/MonthNav'
+import StatsView from './components/StatsView'
+import SummaryCard from './components/SummaryCard'
 import TransactionForm from './components/TransactionForm'
 import TransactionList from './components/TransactionList'
 import { useBudgetBook } from './hooks/useBudgetBook'
-import { formatMonthLabel, monthOf, shiftMonth, todayString } from './lib/date'
-import { formatKRW, sumAmounts } from './lib/money'
+import { monthOf, todayString } from './lib/date'
+import { formatKRW } from './lib/money'
+import { monthSummary } from './lib/stats'
 import {
   addTransaction,
   deleteTransaction,
@@ -15,7 +19,7 @@ import {
 import type { Transaction } from './storage/types'
 
 type FormState = { mode: 'new' } | { mode: 'edit'; tx: Transaction } | null
-type View = 'transactions' | 'categories'
+type View = 'transactions' | 'stats' | 'categories'
 
 export default function App() {
   const { data, commit } = useBudgetBook()
@@ -33,8 +37,7 @@ export default function App() {
   }, [pendingDelete])
 
   const monthTx = transactionsInMonth(data.transactions, month)
-  const income = sumAmounts(monthTx.filter((t) => t.type === 'income').map((t) => t.amount))
-  const expense = sumAmounts(monthTx.filter((t) => t.type === 'expense').map((t) => t.amount))
+  const summary = monthSummary(data.transactions, month)
   const isCurrentMonth = month === thisMonth
 
   const closeForm = () => {
@@ -84,6 +87,7 @@ export default function App() {
         {(
           [
             ['transactions', '거래 내역'],
+            ['stats', '통계'],
             ['categories', '카테고리'],
           ] as const
         ).map(([value, label]) => (
@@ -103,51 +107,20 @@ export default function App() {
         ))}
       </nav>
 
-      {view === 'categories' ? (
-        <CategoryManager data={data} commit={commit} onStatus={setStatus} />
-      ) : (
-        <>
-          <nav className="month-nav" aria-label="월 이동">
-            <button
-              type="button"
-              className="btn"
-              onClick={() => setMonth((m) => shiftMonth(m, -1))}
-              aria-label="이전 달"
-            >
-              ‹
-            </button>
-            <strong aria-live="polite">{formatMonthLabel(month)}</strong>
-            <button
-              type="button"
-              className="btn"
-              onClick={() => setMonth((m) => shiftMonth(m, 1))}
-              aria-label="다음 달"
-            >
-              ›
-            </button>
-            {!isCurrentMonth && (
-              <button type="button" className="btn small" onClick={() => setMonth(thisMonth)}>
-                이번 달
-              </button>
-            )}
-          </nav>
+      {view === 'categories' && <CategoryManager data={data} commit={commit} onStatus={setStatus} />}
 
-          <section aria-label={`${formatMonthLabel(month)} 요약`} className="card summary">
-            <dl>
-              <div>
-                <dt>수입</dt>
-                <dd className="income">{formatKRW(income)}</dd>
-              </div>
-              <div>
-                <dt>지출</dt>
-                <dd className="expense">{formatKRW(expense)}</dd>
-              </div>
-              <div>
-                <dt>잔액</dt>
-                <dd>{formatKRW(income - expense)}</dd>
-              </div>
-            </dl>
-          </section>
+      {view === 'stats' && (
+        <>
+          <MonthNav month={month} thisMonth={thisMonth} onChange={setMonth} />
+          <StatsView data={data} month={month} onSelectMonth={setMonth} />
+        </>
+      )}
+
+      {view === 'transactions' && (
+        <>
+          <MonthNav month={month} thisMonth={thisMonth} onChange={setMonth} />
+
+          <SummaryCard month={month} summary={summary} />
 
           {form && (
             <div className="card">
