@@ -2,12 +2,19 @@ import { formatDateLabel } from '../lib/date'
 import { formatKRW } from '../lib/money'
 import { groupByDate } from '../lib/transactions'
 import type { Category, Transaction } from '../storage/types'
+import { CategoryBadge } from './Icon'
 
 interface Props {
   transactions: Transaction[]
   categories: Category[]
   onEdit: (tx: Transaction) => void
   onDelete: (tx: Transaction) => void
+}
+
+/** 날짜별 합계. 항목 금액과 같은 글자가 되지 않도록 '합계'를 붙인다. */
+function dayTotalLabel(items: Transaction[]): string {
+  const net = items.reduce((sum, t) => sum + (t.type === 'income' ? t.amount : -t.amount), 0)
+  return `합계 ${net > 0 ? '+' : ''}${formatKRW(net)}`
 }
 
 export default function TransactionList({ transactions, categories, onEdit, onDelete }: Props) {
@@ -20,17 +27,20 @@ export default function TransactionList({ transactions, categories, onEdit, onDe
     <div className="tx-list">
       {groupByDate(transactions).map(([date, items]) => (
         <section key={date} aria-label={formatDateLabel(date)}>
-          <h3>{formatDateLabel(date)}</h3>
+          <h3>
+            <span>{formatDateLabel(date)}</span>
+            <span className="day-total num">{dayTotalLabel(items)}</span>
+          </h3>
           <ul>
             {items.map((t) => {
               const cat = byId.get(t.categoryId)
               const typeLabel = t.type === 'income' ? '수입' : '지출'
               return (
                 <li key={t.id}>
-                  <span className="dot" style={{ background: cat?.color ?? '#9CA3AF' }} aria-hidden="true" />
+                  <CategoryBadge id={cat?.id} name={cat?.name ?? '?'} color={cat?.color ?? '#9CA3AF'} />
                   <div className="tx-main">
-                    <span className="tx-cat">{cat?.name ?? '알 수 없음'}</span>
                     {t.memo && <span className="tx-memo">{t.memo}</span>}
+                    <span className="tx-cat">{cat?.name ?? '알 수 없음'}</span>
                   </div>
                   <span className={`tx-amount ${t.type}`}>
                     <span className="sr-only">{typeLabel} </span>

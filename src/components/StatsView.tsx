@@ -1,4 +1,4 @@
-import { formatMonthLabel } from '../lib/date'
+import { formatMonthLabel, shiftMonth } from '../lib/date'
 import { monthSummary, monthlyTrend } from '../lib/stats'
 import type { BudgetBookData } from '../storage/types'
 import CategoryBreakdown from './CategoryBreakdown'
@@ -21,25 +21,27 @@ export default function StatsView({ data, month, onSelectMonth }: Props) {
 
   return (
     <>
-      <SummaryCard month={month} summary={summary} />
-      {summary.count === 0 && (
-        <p className="card empty">
-          {formatMonthLabel(month)}에는 기록한 거래가 없어요. ‘거래 내역’ 탭에서 거래를 추가하면 통계가 나타나요.
-        </p>
-      )}
-      {summary.count > 0 && (
-        <CategoryBreakdown transactions={data.transactions} categories={data.categories} month={month} />
-      )}
-      <section className="card" aria-labelledby="trend-title">
-        <h2 id="trend-title" className="section-title">
-          최근 {TREND_MONTHS}개월 추이
-        </h2>
-        {hasTrend ? (
-          <TrendChart rows={trend} selected={month} onSelect={onSelectMonth} />
-        ) : (
-          <p className="empty">최근 {TREND_MONTHS}개월 동안 기록한 거래가 없어요.</p>
+      <SummaryCard month={month} summary={summary} previous={monthSummary(data.transactions, shiftMonth(month, -1))} />
+      <div className="stats-grid">
+        {summary.count === 0 && (
+          <p className="card empty">
+            {formatMonthLabel(month)}에는 기록한 거래가 없어요. ‘거래 내역’ 탭에서 거래를 추가하면 통계가 나타나요.
+          </p>
         )}
-      </section>
+        {summary.count > 0 && (
+          <CategoryBreakdown transactions={data.transactions} categories={data.categories} month={month} />
+        )}
+        <section className="card" aria-labelledby="trend-title">
+          <h2 id="trend-title" className="section-title">
+            최근 {TREND_MONTHS}개월 추이
+          </h2>
+          {hasTrend ? (
+            <TrendChart rows={trend} selected={month} onSelect={onSelectMonth} />
+          ) : (
+            <p className="empty">최근 {TREND_MONTHS}개월 동안 기록한 거래가 없어요.</p>
+          )}
+        </section>
+      </div>
     </>
   )
 }
