@@ -15,7 +15,9 @@
 - 모바일(~640px): 하단 탭 5개, '거래 추가'는 오른쪽 아래 떠 있는 + 버튼.
 
 ## 색 토큰
-`src/index.css`의 `:root` 변수만 쓴다. 다크 모드는 `prefers-color-scheme: dark`에서 같은 변수의 값만 바꾼다(기기 설정을 따름). 직접 켜고 끄는 스위치는 이후 '다크 모드' 기능에서 추가한다.
+`src/index.css`의 `:root` 변수만 쓴다. 다크 모드는 `:root[data-theme='dark']`에서 같은 변수의 값만 바꾼다.
+
+화면 위쪽 테마 버튼을 누르면 '기기 설정 → 라이트 → 다크' 순으로 바뀐다. 기본은 기기 설정 따르기이고, 고른 값은 `budget-book:theme`(저장소 모듈 `loadThemePreference`/`saveThemePreference`)에 저장돼 새로고침 후에도 유지된다. 이 값은 기기의 화면 설정이라 JSON 백업·전체 삭제에 포함하지 않는다. 적용은 `src/hooks/useTheme.ts`가 `<html data-theme>`에 하고, 첫 화면 깜빡임을 막으려고 `main.tsx`에서 렌더 전에 한 번 적용한다.
 
 | 토큰 | 라이트 | 다크 | 용도 |
 |---|---|---|---|

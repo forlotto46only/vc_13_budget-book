@@ -39,36 +39,35 @@
   -webkit-font-smoothing: antialiased;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #0f1114;
-    --surface: #1a1d22;
-    --surface-2: #22262c;
-    --text: #f1f3f5;
-    --sub: #a1aab5;
-    --faint: #7d8692;
-    --line: #2b3037;
-    --border: #3a4049;
-    --accent: #7b96ff;
-    --accent-strong: #9bb0ff;
-    --accent-soft: #1f2a4a;
-    --on-accent: #0b1020;
-    --income: #8ea6ff;
-    --danger: #ff7a7a;
-    --danger-soft: #3a1e21;
-    --danger-line: #6b2e33;
-    --warn: #f5b14c;
-    --warn-soft: #3a2c14;
-    --warn-line: #6b5223;
-    --ok: #5fd49a;
-    --track: #2a2f36;
-    --focus: #7b96ff;
-    --chart-income: #7b96ff;
-    --chart-expense: #7d8692;
-    --donut-rest: #59616b;
-    --shadow: none;
-    color-scheme: dark;
-  }
+/* 실제 테마는 useTheme이 <html data-theme>에 정한다(기기 설정 따르기 포함). */
+:root[data-theme='dark'] {
+  --bg: #0f1114;
+  --surface: #1a1d22;
+  --surface-2: #22262c;
+  --text: #f1f3f5;
+  --sub: #a1aab5;
+  --faint: #7d8692;
+  --line: #2b3037;
+  --border: #3a4049;
+  --accent: #7b96ff;
+  --accent-strong: #9bb0ff;
+  --accent-soft: #1f2a4a;
+  --on-accent: #0b1020;
+  --income: #8ea6ff;
+  --danger: #ff7a7a;
+  --danger-soft: #3a1e21;
+  --danger-line: #6b2e33;
+  --warn: #f5b14c;
+  --warn-soft: #3a2c14;
+  --warn-line: #6b5223;
+  --ok: #5fd49a;
+  --track: #2a2f36;
+  --focus: #7b96ff;
+  --chart-income: #7b96ff;
+  --chart-expense: #7d8692;
+  --donut-rest: #59616b;
+  --shadow: none;
+  color-scheme: dark;
 }
 
 * { box-sizing: border-box; }
@@ -125,6 +124,8 @@ p.card.empty { padding: 28px 24px; }
 .btn.danger { color: var(--danger); }
 .btn.danger-solid { background: var(--danger); border-color: var(--danger); color: #fff; }
 .add-btn .fab-icon { display: none; }
+.theme-btn { padding: 0 14px; color: var(--sub); }
+.theme-btn .theme-label { font-size: 0.875rem; }
 .add-btn { padding: 0 20px; }
 
 .form-actions { display: flex; justify-content: flex-end; gap: 8px; }
@@ -333,6 +334,8 @@ p.card.empty { padding: 28px 24px; }
   .topbar { gap: 8px; }
   .page-title { font-size: 1.25rem; }
   .month-nav { order: 3; width: 100%; justify-content: center; }
+  .theme-btn { width: 44px; padding: 0; border-radius: 999px; }
+  .theme-btn .theme-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .month-pill { box-shadow: none; }
   .add-btn { position: fixed; z-index: 21; right: 16px; bottom: calc(84px + env(safe-area-inset-bottom)); width: 56px; height: 56px; min-height: 56px; padding: 0; border-radius: 20px; box-shadow: 0 8px 20px rgb(47 91 255 / 35%); }
   .add-btn .fab-icon { display: block; width: 26px; height: 26px; stroke-width: 2.4; }

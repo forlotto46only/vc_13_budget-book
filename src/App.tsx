@@ -11,6 +11,7 @@ import SummaryCard from './components/SummaryCard'
 import TransactionForm from './components/TransactionForm'
 import TransactionList from './components/TransactionList'
 import { useBudgetBook } from './hooks/useBudgetBook'
+import { useTheme } from './hooks/useTheme'
 import { budgetAlerts, totalBudgetStatus, type BudgetAlert } from './lib/budgets'
 import { monthOf, shiftMonth, todayString } from './lib/date'
 import { formatKRW } from './lib/money'
@@ -24,11 +25,15 @@ import {
 } from './lib/transactions'
 import type { Transaction } from './storage/types'
 
+const THEME_LABEL = { system: '기기 설정', light: '라이트', dark: '다크' } as const
+const THEME_ICON = { system: 'monitor', light: 'sun', dark: 'moon' } as const
+
 type FormState = { mode: 'new' } | { mode: 'edit'; tx: Transaction } | null
 type View = 'transactions' | 'stats' | 'budgets' | 'categories' | 'data'
 
 export default function App() {
   const { data, commit, restore, reset } = useBudgetBook()
+  const theme = useTheme()
   const [thisMonth] = useState(() => monthOf(new Date()))
   const [month, setMonth] = useState(thisMonth)
   const [form, setForm] = useState<FormState>(null)
@@ -118,6 +123,16 @@ export default function App() {
         <header className="topbar">
           <h2 className="page-title">{viewLabel}</h2>
           {hasMonth && <MonthNav month={month} thisMonth={thisMonth} onChange={setMonth} />}
+          <button
+            type="button"
+            className="btn theme-btn"
+            onClick={theme.cycle}
+            aria-label={`화면 테마: ${THEME_LABEL[theme.pref]}. 누르면 ${THEME_LABEL[theme.next]}(으)로 바꿔요`}
+            title={`누르면 ${THEME_LABEL[theme.next]}`}
+          >
+            <Icon name={THEME_ICON[theme.pref]} />
+            <span className="theme-label">{THEME_LABEL[theme.pref]}</span>
+          </button>
           {view === 'transactions' && (
             <button
               ref={addButton}

@@ -98,3 +98,26 @@ export function loadAutoBackup(): BudgetBookData | null {
   const result = validateData(raw)
   return result.ok ? result.data : null
 }
+
+/** 화면 테마 설정. 가계부 데이터가 아니라 이 기기의 화면 설정이라 백업·전체 삭제에 포함하지 않는다. */
+export const THEME_KEY = 'budget-book:theme'
+export type ThemePreference = 'system' | 'light' | 'dark'
+
+export function loadThemePreference(): ThemePreference {
+  try {
+    const v = localStorage.getItem(THEME_KEY)
+    return v === 'light' || v === 'dark' ? v : 'system'
+  } catch {
+    return 'system'
+  }
+}
+
+/** 저장에 실패해도(사생활 보호 모드 등) 화면 전환은 그대로 되도록 오류를 삼킨다. */
+export function saveThemePreference(pref: ThemePreference): void {
+  try {
+    if (pref === 'system') localStorage.removeItem(THEME_KEY)
+    else localStorage.setItem(THEME_KEY, pref)
+  } catch {
+    // 무시: 다음 방문 때 기기 설정으로 돌아갈 뿐이다.
+  }
+}
