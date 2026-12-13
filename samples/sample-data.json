@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "app": "budget-book",
+  "exportedAt": "2026-12-13T06:00:00.000Z",
+  "settings": { "currency": "KRW", "weekStartsOn": 0 },
+  "categories": [
+    { "id": "cat_food", "type": "expense", "name": "식비", "color": "#F97316", "order": 0, "archived": false, "createdAt": "2026-12-01T00:00:00.000Z", "updatedAt": "2026-12-01T00:00:00.000Z" },
+    { "id": "cat_transport", "type": "expense", "name": "교통", "color": "#3B82F6", "order": 1, "archived": false, "createdAt": "2026-12-01T00:00:00.000Z", "updatedAt": "2026-12-01T00:00:00.000Z" },
+    { "id": "cat_salary", "type": "income", "name": "급여", "color": "#10B981", "order": 0, "archived": false, "createdAt": "2026-12-01T00:00:00.000Z", "updatedAt": "2026-12-01T00:00:00.000Z" }
+  ],
+  "transactions": [
+    { "id": "txn_sample-0001", "type": "income", "amount": 3000000, "date": "2026-12-10", "categoryId": "cat_salary", "memo": "12월 급여(샘플)", "createdAt": "2026-12-10T09:00:00.000Z", "updatedAt": "2026-12-10T09:00:00.000Z" },
+    { "id": "txn_sample-0002", "type": "expense", "amount": 12500, "date": "2026-12-12", "categoryId": "cat_food", "memo": "점심", "createdAt": "2026-12-12T03:30:00.000Z", "updatedAt": "2026-12-12T03:30:00.000Z" },
+    { "id": "txn_sample-0003", "type": "expense", "amount": 1550, "date": "2026-12-13", "categoryId": "cat_transport", "memo": "버스", "createdAt": "2026-12-13T00:10:00.000Z", "updatedAt": "2026-12-13T00:10:00.000Z" }
+  ],
+  "budgets": [
+    { "id": "bud_total_default", "categoryId": null, "month": null, "amount": 1500000 },
+    { "id": "bud_food_default", "categoryId": "cat_food", "month": null, "amount": 400000 }
+  ]
+}

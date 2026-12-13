@@ -1,0 +1,6 @@
+node_modules/
+dist/
+.env*
+# 실제 가계부 백업 파일은 커밋하지 않습니다
+budget-book-backup-*.json
+*.csv
