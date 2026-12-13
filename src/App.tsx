@@ -1,4 +1,7 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import BudgetMeter from './components/BudgetMeter'
+import BudgetToasts from './components/BudgetToasts'
+import BudgetView from './components/BudgetView'
 import CategoryManager from './components/CategoryManager'
 import MonthNav from './components/MonthNav'
 import StatsView from './components/StatsView'
@@ -6,6 +9,7 @@ import SummaryCard from './components/SummaryCard'
 import TransactionForm from './components/TransactionForm'
 import TransactionList from './components/TransactionList'
 import { useBudgetBook } from './hooks/useBudgetBook'
+import { budgetAlerts, totalBudgetStatus, type BudgetAlert } from './lib/budgets'
 import { monthOf, todayString } from './lib/date'
 import { formatKRW } from './lib/money'
 import { monthSummary } from './lib/stats'
@@ -19,7 +23,7 @@ import {
 import type { Transaction } from './storage/types'
 
 type FormState = { mode: 'new' } | { mode: 'edit'; tx: Transaction } | null
-type View = 'transactions' | 'stats' | 'categories'
+type View = 'transactions' | 'stats' | 'budgets' | 'categories'
 
 export default function App() {
   const { data, commit } = useBudgetBook()
@@ -29,6 +33,8 @@ export default function App() {
   const [pendingDelete, setPendingDelete] = useState<Transaction | null>(null)
   const [status, setStatus] = useState('')
   const [view, setView] = useState<View>('transactions')
+  const [alerts, setAlerts] = useState<BudgetAlert[]>([])
+  const dismissAlerts = useCallback(() => setAlerts([]), [])
   const addButton = useRef<HTMLButtonElement>(null)
   const confirmCancel = useRef<HTMLButtonElement>(null)
 
@@ -39,6 +45,7 @@ export default function App() {
   const monthTx = transactionsInMonth(data.transactions, month)
   const summary = monthSummary(data.transactions, month)
   const isCurrentMonth = month === thisMonth
+  const totalBudget = totalBudgetStatus(data, month)
 
   const closeForm = () => {
     setForm(null)
@@ -49,6 +56,7 @@ export default function App() {
     const next = form?.mode === 'edit' ? updateTransaction(data, form.tx.id, input) : addTransaction(data, input)
     const error = commit(next)
     if (error) return error
+    setAlerts(budgetAlerts(data, next, monthOf(input.date)))
     setStatus(form?.mode === 'edit' ? '거래를 수정했어요.' : '거래를 저장했어요.')
     setMonth(monthOf(input.date))
     closeForm()
@@ -88,6 +96,7 @@ export default function App() {
           [
             ['transactions', '거래 내역'],
             ['stats', '통계'],
+            ['budgets', '예산'],
             ['categories', '카테고리'],
           ] as const
         ).map(([value, label]) => (
@@ -107,6 +116,13 @@ export default function App() {
         ))}
       </nav>
 
+      {view === 'budgets' && (
+        <>
+          <MonthNav month={month} thisMonth={thisMonth} onChange={setMonth} />
+          <BudgetView key={month} data={data} month={month} commit={commit} onStatus={setStatus} />
+        </>
+      )}
+
       {view === 'categories' && <CategoryManager data={data} commit={commit} onStatus={setStatus} />}
 
       {view === 'stats' && (
@@ -121,6 +137,18 @@ export default function App() {
           <MonthNav month={month} thisMonth={thisMonth} onChange={setMonth} />
 
           <SummaryCard month={month} summary={summary} />
+
+          {totalBudget && (
+            <section className="card" aria-label="이번 달 예산 사용률">
+              <div className="section-head">
+                <h2 className="section-title">예산</h2>
+                <button type="button" className="btn small" onClick={() => setView('budgets')}>
+                  예산 보기
+                </button>
+              </div>
+              <BudgetMeter status={totalBudget} showName={false} />
+            </section>
+          )}
 
           {form && (
             <div className="card">
@@ -179,6 +207,8 @@ export default function App() {
           </section>
         </>
       )}
+
+      <BudgetToasts alerts={alerts} onDismiss={dismissAlerts} />
 
       <p className="sr-only" role="status">
         {status}

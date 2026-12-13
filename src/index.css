@@ -155,3 +155,35 @@ p.card.empty { margin-top: 12px; }
   .share-head { grid-template-columns: auto 1fr auto 3.6em; gap: 6px; }
   .share-ratio { font-size: 0.8125rem; }
 }
+
+/* F4 예산 */
+.budget-item + .budget-item, .budget-list li + li { border-top: 1px solid #f3f4f6; }
+.budget-list { list-style: none; margin: 0; padding: 0; }
+.budget-list li { padding: 10px 0; }
+.budget-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.budget-name { display: inline-flex; align-items: center; gap: 8px; font-weight: 500; min-width: 0; }
+.budget-amounts { font-weight: 600; white-space: nowrap; }
+.budget-amounts .of { color: #6b7280; font-weight: 400; }
+.budget-none { color: #9ca3af; font-size: 0.875rem; }
+.budget-track { height: 10px; background: #f3f4f6; border-radius: 5px; margin-top: 6px; overflow: hidden; }
+.budget-fill { height: 100%; border-radius: 5px; background: #2563eb; }
+.budget-meter.warning .budget-fill { background: #f59e0b; }
+.budget-meter.over .budget-fill { background: #dc2626; }
+.budget-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 6px 0 0; font-size: 0.8125rem; color: #4b5563; }
+.budget-scope { margin-left: auto; color: #6b7280; }
+.budget-badge { font-size: 0.75rem; border-radius: 4px; padding: 0 6px; }
+.budget-meter.warning .budget-badge { background: #fffbeb; color: #b45309; border: 1px solid #fcd34d; }
+.budget-meter.over .budget-badge { background: #fef2f2; color: #b91c1c; border: 1px solid #fca5a5; }
+.budget-meter.over .budget-foot .num:last-of-type { color: #b91c1c; font-weight: 600; }
+.budget-actions { display: flex; justify-content: flex-end; gap: 4px; margin-top: 8px; }
+.budget-item .hint { margin: 6px 0 0; }
+.budget-form { padding: 4px 0; }
+.scope-toggle label.on { background: #eff6ff; border-color: #2563eb; color: #1d4ed8; font-weight: 600; }
+.toast-stack { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); width: min(calc(100% - 32px), 480px); display: flex; flex-direction: column; gap: 6px; z-index: 10; background: #fff; border-radius: 12px; padding: 10px; box-shadow: 0 8px 24px rgb(0 0 0 / 18%); }
+.toast { margin: 0; padding: 8px 10px; border-radius: 8px; display: flex; flex-direction: column; gap: 2px; font-size: 0.875rem; }
+.toast.warning { background: #fffbeb; border: 1px solid #fcd34d; color: #92400e; }
+.toast.over { background: #fef2f2; border: 1px solid #fca5a5; color: #991b1b; }
+.toast-close { align-self: flex-end; }
+.budget-item.empty { display: flex; align-items: center; gap: 8px; }
+.budget-item.empty .budget-head { flex: 1; }
+.budget-item.empty .budget-actions { margin-top: 0; }

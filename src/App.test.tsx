@@ -292,3 +292,101 @@ describe('통계 화면', () => {
     expect(screen.getByText('최근 6개월 동안 기록한 거래가 없어요.')).toBeInTheDocument()
   })
 })
+
+describe('예산 설정과 초과 알림', () => {
+  const goBudgets = () => fireEvent.click(screen.getByRole('button', { name: '예산' }))
+  const goTransactions = () => fireEvent.click(screen.getByRole('button', { name: '거래 내역' }))
+  const budgetForm = () => screen.getByRole('form', { name: /예산 설정/ })
+
+  function setBudgetVia(buttonName: string, amount: string, scope?: RegExp) {
+    fireEvent.click(screen.getByRole('button', { name: buttonName }))
+    const f = within(budgetForm())
+    fireEvent.change(f.getByLabelText('예산 금액'), { target: { value: amount } })
+    if (scope) fireEvent.click(f.getByLabelText(scope))
+    fireEvent.click(f.getByRole('button', { name: '예산 저장' }))
+  }
+
+  function addExpense(amount: string) {
+    openForm()
+    fill(amount)
+    fireEvent.click(within(form()).getByRole('button', { name: '저장' }))
+  }
+
+  it('완료 기준: 식비 예산 10,000원에 8,000원 지출 시 주의, 10,001원 누적 시 초과 알림', () => {
+    render(<App />)
+    goBudgets()
+    setBudgetVia('식비 예산 설정', '10000')
+    expect(screen.getByRole('status')).toHaveTextContent("'식비' 기본 예산을 ₩10,000으로 정했어요.")
+    expect(loadData().budgets).toMatchObject([{ categoryId: 'cat_food', month: null, amount: 10000 }])
+
+    goTransactions()
+    addExpense('8000')
+    expect(screen.getByRole('alert', { name: '예산 알림' })).toHaveTextContent("'식비' 예산의 80%를 썼어요. (₩8,000 / ₩10,000)")
+    fireEvent.click(screen.getByRole('button', { name: '닫기' }))
+    expect(screen.queryByRole('alert', { name: '예산 알림' })).not.toBeInTheDocument()
+
+    addExpense('2000')
+    expect(screen.queryByRole('alert', { name: '예산 알림' })).not.toBeInTheDocument()
+
+    addExpense('1')
+    expect(screen.getByRole('alert', { name: '예산 알림' })).toHaveTextContent("'식비' 예산을 ₩1 초과했어요.")
+
+    goBudgets()
+    const meter = screen.getByRole('progressbar', { name: '식비 예산 사용률' })
+    expect(meter).toHaveAttribute('aria-valuenow', '100')
+    expect(meter).toHaveAttribute('aria-valuetext', '100%, 초과')
+    expect(screen.getByText('₩1 초과')).toBeInTheDocument()
+  })
+
+  it('월 전체 예산은 거래 내역 탭에도 사용률로 보이고, 이 달만 예산이 기본 예산보다 우선한다', () => {
+    render(<App />)
+    goBudgets()
+    setBudgetVia('월 전체 예산 설정', '1000000')
+    setBudgetVia('월 전체 예산 수정', '500000', /2026년 12월만/)
+    expect(screen.getByText(/기본 예산 ₩1,000,000 대신/)).toBeInTheDocument()
+    expect(screen.getByRole('progressbar', { name: '월 전체 예산 사용률' })).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: '다음 달' }))
+    expect(screen.getByText('남은 예산 ₩1,000,000')).toBeInTheDocument()
+    expect(screen.getByText('매달 기본 예산')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: '이번 달' }))
+
+    goTransactions()
+    addExpense('400000')
+    expect(screen.getByRole('alert', { name: '예산 알림' })).toHaveTextContent('이번 달 전체 예산의 80%를 썼어요.')
+    const card = screen.getByRole('region', { name: '이번 달 예산 사용률' })
+    expect(within(card).getByText('남은 예산 ₩100,000')).toBeInTheDocument()
+    expect(within(card).getByText('주의')).toBeInTheDocument()
+
+    fireEvent.click(within(card).getByRole('button', { name: '예산 보기' }))
+    fireEvent.click(screen.getByRole('button', { name: '월 전체 이 달 예산 지우기' }))
+    expect(screen.getByRole('status')).toHaveTextContent('기본 예산 ₩1,000,000이 적용돼요.')
+    expect(loadData().budgets).toMatchObject([{ categoryId: null, month: null, amount: 1000000 }])
+  })
+
+  it('금액 없이 저장하면 오류를 보여 주고 저장하지 않는다', () => {
+    render(<App />)
+    goBudgets()
+    fireEvent.click(screen.getByRole('button', { name: '교통 예산 설정' }))
+    fireEvent.click(within(budgetForm()).getByRole('button', { name: '예산 저장' }))
+    expect(screen.getByText('예산 금액을 입력해 주세요.')).toBeInTheDocument()
+    fireEvent.click(within(budgetForm()).getByRole('button', { name: '취소' }))
+    expect(screen.getByRole('button', { name: '교통 예산 설정' })).toHaveFocus()
+    expect(localStorage.getItem(DATA_KEY)).toBeNull()
+  })
+
+  it('예산이 있는 카테고리는 삭제 대신 보관을 권하고, 보관해도 예산 화면에 남는다', () => {
+    render(<App />)
+    goBudgets()
+    setBudgetVia('카페·간식 예산 설정', '50000')
+    fireEvent.click(screen.getByRole('button', { name: '카테고리' }))
+    fireEvent.click(screen.getByRole('button', { name: '카페·간식 삭제' }))
+    expect(screen.getByText(/예산에서 쓰고 있어요/)).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: '보관하기' }))
+    goBudgets()
+    const list = screen.getByRole('list', { name: '카테고리별 예산 목록' })
+    expect(within(list).getByText('보관됨')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: '카페·간식 예산 수정' })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: '카페·간식 예산 지우기' })).toBeInTheDocument()
+  })
+})
