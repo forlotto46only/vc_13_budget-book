@@ -74,3 +74,34 @@ h1 { font-size: 1.5rem; margin: 8px 0; }
   .tx-list li { grid-template-columns: auto 1fr auto; }
   .tx-actions { grid-column: 2 / -1; justify-content: flex-end; }
 }
+
+.view-tabs { display: flex; gap: 4px; margin-top: 8px; border-bottom: 1px solid #e5e7eb; }
+.tab { border: 0; background: none; padding: 10px 14px; min-height: 44px; cursor: pointer; color: #4b5563; border-bottom: 3px solid transparent; margin-bottom: -1px; }
+.tab.on { color: #1d4ed8; border-bottom-color: #2563eb; font-weight: 600; }
+.tab:focus-visible { outline: 3px solid #93c5fd; }
+
+.cat-form { margin-bottom: 8px; }
+.color-picker { border: 0; padding: 0; margin: 0 0 12px; display: flex; flex-wrap: wrap; gap: 6px; }
+.color-picker legend { font-size: 0.875rem; color: #4b5563; margin-bottom: 4px; padding: 0; }
+.color-picker label { width: 28px; height: 28px; border-radius: 50%; cursor: pointer; border: 2px solid #fff; box-shadow: 0 0 0 1px #d1d5db; display: inline-flex; align-items: center; justify-content: center; }
+.color-picker label.on { box-shadow: 0 0 0 3px #111827; }
+.color-picker label.on::after { content: '✓'; color: #fff; font-weight: 700; font-size: 0.875rem; }
+.color-picker label:has(input:focus-visible) { outline: 3px solid #93c5fd; outline-offset: 2px; }
+.color-picker input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.cat-subtitle { font-size: 0.875rem; color: #6b7280; margin: 16px 0 4px; font-weight: 600; }
+.cat-list { list-style: none; margin: 0; padding: 0; }
+.cat-row { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid #f3f4f6; }
+.cat-row.editing { display: block; }
+.cat-row.archived .cat-name { color: #6b7280; }
+.cat-main { display: flex; flex-direction: column; min-width: 0; }
+.cat-name { font-weight: 500; }
+.cat-usage { color: #6b7280; font-size: 0.8125rem; }
+.cat-actions { display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
+.hint { color: #6b7280; font-size: 0.8125rem; margin: 0 0 4px; }
+.action-error { margin: 8px 0; }
+.cat-confirm { border: 1px solid #fecaca; border-radius: 8px; padding: 12px; margin: 8px 0; }
+
+@media (max-width: 480px) {
+  .cat-row { grid-template-columns: auto 1fr; }
+  .cat-actions { grid-column: 1 / -1; }
+}
